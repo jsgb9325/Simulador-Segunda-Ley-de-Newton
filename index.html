@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Simulador Dinámica: BMO</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #e0f7fa; margin: 0; padding: 15px; display: flex; flex-direction: column; align-items: center; color: #333; }
+        h2 { text-align: center; color: #00796b; font-size: 1.5rem; margin-top: 0; }
+        .control-panel { background: #ffffff; padding: 15px; border-radius: 12px; width: 100%; max-width: 400px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        label { display: block; margin-top: 10px; font-weight: bold; }
+        input[type=range] { width: 100%; margin: 10px 0; }
+        .output { background: #b2dfdb; padding: 10px; border-radius: 8px; text-align: center; font-size: 1.2rem; margin-top: 15px; border: 2px solid #00796b; }
+        .track { width: 100%; max-width: 400px; height: 100px; background: #cfd8dc; border-bottom: 4px solid #546e7a; position: relative; overflow: hidden; border-radius: 8px 8px 0 0; }
+        .bmo-box { width: 40px; height: 50px; background-color: #4db6ac; border: 3px solid #00695c; border-radius: 8px; position: absolute; bottom: 0; left: 0; display: flex; justify-content: center; align-items: center; color: white; font-weight: bold; font-size: 10px; flex-direction: column; }
+        .bmo-face { width: 25px; height: 15px; background: #b2dfdb; border-radius: 4px; margin-bottom: 5px; }
+        button { background: #00796b; color: white; border: none; padding: 12px; width: 100%; border-radius: 8px; font-size: 1.1rem; margin-top: 15px; cursor: pointer; }
+        button:active { background: #004d40; }
+    </style>
+</head>
+<body>
+
+    <h2>Simulador 2da Ley de Newton</h2>
+
+    <div class="control-panel">
+        <label>Fuerza Aplicada (N): <span id="fuerza-val">50</span> N</label>
+        <input type="range" id="fuerza" min="10" max="200" value="50">
+
+        <label>Masa del Objeto (kg): <span id="masa-val">10</span> kg</label>
+        <input type="range" id="masa" min="1" max="50" value="10">
+
+        <div class="output">
+            Aceleración ($a$): <br> <strong id="aceleracion-val">5.00</strong> m/s²
+        </div>
+
+        <button onclick="iniciarSimulacion()">Ejecutar Movimiento</button>
+        <button onclick="reiniciarSimulacion()" style="background:#d32f2f; margin-top:10px;">Reiniciar</button>
+    </div>
+
+    <div class="track">
+        <div class="bmo-box" id="bmo">
+            <div class="bmo-face"></div>
+            <span id="label-masa">10kg</span>
+        </div>
+    </div>
+
+    <script>
+        const sliderFuerza = document.getElementById('fuerza');
+        const sliderMasa = document.getElementById('masa');
+        const valFuerza = document.getElementById('fuerza-val');
+        const valMasa = document.getElementById('masa-val');
+        const valAceleracion = document.getElementById('aceleracion-val');
+        const labelMasa = document.getElementById('label-masa');
+        const bmo = document.getElementById('bmo');
+
+        let posX = 0;
+        let velocidad = 0;
+        let animacion;
+        let simulando = false;
+
+        function actualizarValores() {
+            const f = parseFloat(sliderFuerza.value);
+            const m = parseFloat(sliderMasa.value);
+            const a = f / m;
+            
+            valFuerza.textContent = f;
+            valMasa.textContent = m;
+            labelMasa.textContent = m + 'kg';
+            valAceleracion.textContent = a.toFixed(2);
+        }
+
+        sliderFuerza.addEventListener('input', actualizarValores);
+        sliderMasa.addEventListener('input', actualizarValores);
+
+        function iniciarSimulacion() {
+            if(simulando) return;
+            simulando = true;
+            const a = parseFloat(sliderFuerza.value) / parseFloat(sliderMasa.value);
+            // Escalar aceleración para visualización en pantalla
+            const aceleracionVisual = a * 0.05; 
+
+            function mover() {
+                velocidad += aceleracionVisual;
+                posX += velocidad;
+                bmo.style.left = posX + 'px';
+
+                if (posX < document.querySelector('.track').clientWidth - 40) {
+                    animacion = requestAnimationFrame(mover);
+                } else {
+                    simulando = false;
+                }
+            }
+            mover();
+        }
+
+        function reiniciarSimulacion() {
+            cancelAnimationFrame(animacion);
+            simulando = false;
+            posX = 0;
+            velocidad = 0;
+            bmo.style.left = '0px';
+        }
+
+        actualizarValores();
+    </script>
+</body>
+</html>
